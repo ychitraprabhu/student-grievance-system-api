@@ -5,6 +5,7 @@ public enum GrievanceStatus {
     UNDER_REVIEW,
     IN_PROGRESS,
     RESOLVED,
+    CLOSED,
     REJECTED,
     ESCALATED
 }

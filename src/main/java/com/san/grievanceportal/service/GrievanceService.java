@@ -2,6 +2,7 @@ package com.san.grievanceportal.service;
 
 import com.san.grievanceportal.dto.GrievanceRequest;
 import com.san.grievanceportal.dto.GrievanceResponse;
+import com.san.grievanceportal.exception.GrievanceNotFoundException;
 import com.san.grievanceportal.model.Grievance;
 import com.san.grievanceportal.model.GrievanceStatus;
 import com.san.grievanceportal.repository.GrievanceRepository;
@@ -9,6 +10,8 @@ import com.san.grievanceportal.repository.GrievanceRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class GrievanceService {
@@ -36,17 +39,38 @@ public class GrievanceService {
         grievance.setUpdatedAt(updatedAt);
 
         Grievance savedGrievance = grievanceRepository.save(grievance);
-        Long id = savedGrievance.getId();
 
+        return toResponse(savedGrievance);
+    }
+
+    public List<GrievanceResponse> getAllGrievances() {
+        List<Grievance> grievances = grievanceRepository.findAll();
+        List<GrievanceResponse> grievancesResponse = new ArrayList<>();
+
+        for (Grievance grievance : grievances) {
+            grievancesResponse.add(toResponse(grievance));
+        }
+
+        return grievancesResponse;
+    }
+
+    private GrievanceResponse toResponse(Grievance grievance) {
         GrievanceResponse grievanceResponse = new GrievanceResponse();
-        grievanceResponse.setId(id);
-        grievanceResponse.setTitle(title);
-        grievanceResponse.setDescription(description);
-        grievanceResponse.setStatus(status);
-        grievanceResponse.setCreatedAt(createdAt);
-        grievanceResponse.setUpdatedAt(updatedAt);
+
+        grievanceResponse.setId(grievance.getId());
+        grievanceResponse.setTitle(grievance.getTitle());
+        grievanceResponse.setDescription(grievance.getDescription());
+        grievanceResponse.setStatus(grievance.getStatus());
+        grievanceResponse.setCreatedAt(grievance.getCreatedAt());
+        grievanceResponse.setUpdatedAt(grievance.getUpdatedAt());
 
         return grievanceResponse;
-
     }
+
+    public GrievanceResponse getGrievanceById(Long id) {
+        Grievance grievance = grievanceRepository.findById(id).orElseThrow(()-> new GrievanceNotFoundException(id));
+
+        return toResponse(grievance);
+    }
+
 }

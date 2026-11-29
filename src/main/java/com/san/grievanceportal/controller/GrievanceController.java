@@ -7,10 +7,9 @@ import com.san.grievanceportal.service.GrievanceService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
 
 @RestController
 public class GrievanceController {
@@ -25,4 +24,17 @@ public class GrievanceController {
         GrievanceResponse response = grievanceService.createGrievance(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
+
+    @GetMapping("/api/grievances")
+    public ResponseEntity<List<GrievanceResponse>> getGrievances() {
+        List<GrievanceResponse> grievancesResponse = grievanceService.getAllGrievances();
+        return new ResponseEntity<>(grievancesResponse, HttpStatus.OK);
+    }
+
+    @GetMapping("/api/grievances/{id}")
+    public ResponseEntity<GrievanceResponse> findGrievance(@PathVariable Long id) {
+        GrievanceResponse response = grievanceService.getGrievanceById(id);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
 }
