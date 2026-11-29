@@ -37,4 +37,12 @@ public class GrievanceController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @PutMapping("/api/grievances/{id}")
+    public ResponseEntity<GrievanceResponse> updateGrievance(@PathVariable Long id, @Valid @RequestBody GrievanceRequest request) {
+        GrievanceResponse response = grievanceService.updateGrievance(id, request);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+
 }

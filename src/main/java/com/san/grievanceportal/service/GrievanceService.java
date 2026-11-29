@@ -67,10 +67,30 @@ public class GrievanceService {
         return grievanceResponse;
     }
 
-    public GrievanceResponse getGrievanceById(Long id) {
+    private Grievance findGrievanceOrThrow(Long id) {
         Grievance grievance = grievanceRepository.findById(id).orElseThrow(()-> new GrievanceNotFoundException(id));
-
-        return toResponse(grievance);
+        return grievance;
     }
 
+    public GrievanceResponse getGrievanceById(Long id) {
+        return toResponse(findGrievanceOrThrow(id));
+    }
+
+    public GrievanceResponse updateGrievance(Long id, GrievanceRequest grievanceRequest) {
+        Grievance grievance = findGrievanceOrThrow(id);
+
+        String title = grievanceRequest.getTitle();
+        grievance.setTitle(title);
+
+        String description = grievanceRequest.getDescription();
+        grievance.setDescription(description);
+
+        LocalDateTime updatedAt = LocalDateTime.now();
+        grievance.setUpdatedAt(updatedAt);
+
+        Grievance savedGrievance = grievanceRepository.save(grievance);
+
+        return toResponse(savedGrievance);
+
+    }
 }
