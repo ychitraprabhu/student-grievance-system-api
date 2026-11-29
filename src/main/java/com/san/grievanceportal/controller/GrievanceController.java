@@ -44,5 +44,11 @@ public class GrievanceController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @DeleteMapping("/api/grievances/{id}")
+    public ResponseEntity<Void> deleteGrievance(@PathVariable Long id) {
+        grievanceService.deleteGrievance(id);
+        return ResponseEntity.noContent().build();
+    }
+
 
 }

@@ -93,4 +93,10 @@ public class GrievanceService {
         return toResponse(savedGrievance);
 
     }
+
+    public void deleteGrievance(Long id) {
+        Grievance grievance = findGrievanceOrThrow(id);
+        grievanceRepository.delete(grievance);
+    }
+
 }
