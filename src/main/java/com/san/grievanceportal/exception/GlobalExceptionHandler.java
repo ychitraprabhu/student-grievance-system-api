@@ -1,6 +1,7 @@
 package com.san.grievanceportal.exception;
 
 import com.san.grievanceportal.dto.ErrorResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -55,4 +57,20 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+        log.error("Unexpected error", ex);
+
+        ErrorResponse error = new ErrorResponse();
+
+        int status = HttpStatus.INTERNAL_SERVER_ERROR.value();
+        error.setStatus(status);
+
+        error.setMessage("Something went wrong. Please try again later.");
+
+        LocalDateTime timestamp = LocalDateTime.now();
+        error.setTimestamp(timestamp);
+
+        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
 }
