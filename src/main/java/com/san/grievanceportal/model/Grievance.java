@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,10 +16,9 @@ public class Grievance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Title cannot be empty !")
     private String title;
 
-    @NotBlank(message = "Please describe your issue...")
+    @Column(length = 1000)
     private String description;
 
     @Enumerated(EnumType.STRING)
