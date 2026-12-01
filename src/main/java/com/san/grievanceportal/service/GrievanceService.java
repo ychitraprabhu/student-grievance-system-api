@@ -24,33 +24,22 @@ public class GrievanceService {
     }
 
     public GrievanceResponse createGrievance(GrievanceRequest grievanceRequest) {
+        LocalDateTime now = LocalDateTime.now();
+
         Grievance grievance = new Grievance();
+        grievance.setTitle(grievanceRequest.getTitle());
+        grievance.setDescription(grievanceRequest.getDescription());
+        grievance.setStatus(GrievanceStatus.SUBMITTED);
+        grievance.setCreatedAt(now);
+        grievance.setUpdatedAt(now);
 
-        String title = grievanceRequest.getTitle();
-        grievance.setTitle(title);
-
-        String description = grievanceRequest.getDescription();
-        grievance.setDescription(description);
-
-        GrievanceStatus status = GrievanceStatus.SUBMITTED;
-        grievance.setStatus(status);
-
-        LocalDateTime createdAt = LocalDateTime.now();
-        grievance.setCreatedAt(createdAt);
-
-        LocalDateTime updatedAt = LocalDateTime.now();
-        grievance.setUpdatedAt(updatedAt);
-
-        Grievance savedGrievance = grievanceRepository.save(grievance);
-
-        return toResponse(savedGrievance);
+        return toResponse(grievanceRepository.save(grievance));
     }
 
     public List<GrievanceResponse> getAllGrievances() {
-        List<Grievance> grievances = grievanceRepository.findAll();
         List<GrievanceResponse> grievancesResponse = new ArrayList<>();
 
-        for (Grievance grievance : grievances) {
+        for (Grievance grievance : grievanceRepository.findAll()) {
             grievancesResponse.add(toResponse(grievance));
         }
 
@@ -71,8 +60,8 @@ public class GrievanceService {
     }
 
     private Grievance findGrievanceOrThrow(Long id) {
-        Grievance grievance = grievanceRepository.findById(id).orElseThrow(()-> new GrievanceNotFoundException(id));
-        return grievance;
+        return grievanceRepository.findById(id)
+                .orElseThrow(() -> new GrievanceNotFoundException(id));
     }
 
     public GrievanceResponse getGrievanceById(Long id) {
@@ -82,24 +71,15 @@ public class GrievanceService {
     public GrievanceResponse updateGrievance(Long id, GrievanceRequest grievanceRequest) {
         Grievance grievance = findGrievanceOrThrow(id);
 
-        String title = grievanceRequest.getTitle();
-        grievance.setTitle(title);
+        grievance.setTitle(grievanceRequest.getTitle());
+        grievance.setDescription(grievanceRequest.getDescription());
+        grievance.setUpdatedAt(LocalDateTime.now());
 
-        String description = grievanceRequest.getDescription();
-        grievance.setDescription(description);
-
-        LocalDateTime updatedAt = LocalDateTime.now();
-        grievance.setUpdatedAt(updatedAt);
-
-        Grievance savedGrievance = grievanceRepository.save(grievance);
-
-        return toResponse(savedGrievance);
-
+        return toResponse(grievanceRepository.save(grievance));
     }
 
     public void deleteGrievance(Long id) {
-        Grievance grievance = findGrievanceOrThrow(id);
-        grievanceRepository.delete(grievance);
+        grievanceRepository.delete(findGrievanceOrThrow(id));
     }
 
     public GrievanceResponse updateStatus(Long id, StatusUpdateRequest request) {
@@ -112,14 +92,10 @@ public class GrievanceService {
             throw new InvalidTransitionException(current, next);
         }
 
-        GrievanceStatus status = next;
-        grievance.setStatus(status);
+        grievance.setStatus(next);
+        grievance.setUpdatedAt(LocalDateTime.now());
 
-        LocalDateTime updatedAt = LocalDateTime.now();
-        grievance.setUpdatedAt(updatedAt);
-
-        Grievance savedGrievance = grievanceRepository.save(grievance);
-        return toResponse(savedGrievance);
+        return toResponse(grievanceRepository.save(grievance));
     }
 
 }
