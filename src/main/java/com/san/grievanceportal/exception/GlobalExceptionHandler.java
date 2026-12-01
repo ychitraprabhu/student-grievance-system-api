@@ -73,4 +73,20 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+
+    @ExceptionHandler(InvalidTransitionException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTransition(InvalidTransitionException ex) {
+        ErrorResponse error = new ErrorResponse();
+
+        int status = HttpStatus.CONFLICT.value();
+        error.setStatus(status);
+
+        String message = ex.getMessage();
+        error.setMessage(message);
+
+        LocalDateTime timestamp = LocalDateTime.now();
+        error.setTimestamp(timestamp);
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
 }
