@@ -9,7 +9,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,39 +20,24 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(GrievanceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(GrievanceNotFoundException ex) {
         ErrorResponse error = new ErrorResponse();
-
-        int status = HttpStatus.NOT_FOUND.value();
-        error.setStatus(status);
-
-        String message = ex.getMessage();
-        error.setMessage(message);
-
-        LocalDateTime timestamp = LocalDateTime.now();
-        error.setTimestamp(timestamp);
-
+        error.setStatus(HttpStatus.NOT_FOUND.value());
+        error.setMessage(ex.getMessage());
+        error.setTimestamp(LocalDateTime.now());
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new HashMap<>();
-
-        for(FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+        for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
             fieldErrors.put(fieldError.getField(), fieldError.getDefaultMessage());
         }
 
         ErrorResponse error = new ErrorResponse();
-
-        int status = HttpStatus.BAD_REQUEST.value();
-        error.setStatus(status);
-
+        error.setStatus(HttpStatus.BAD_REQUEST.value());
         error.setMessage("Validation failed");
-
-        LocalDateTime timestamp = LocalDateTime.now();
-        error.setTimestamp(timestamp);
-
+        error.setTimestamp(LocalDateTime.now());
         error.setErrors(fieldErrors);
-
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
@@ -62,31 +46,18 @@ public class GlobalExceptionHandler {
         log.error("Unexpected error", ex);
 
         ErrorResponse error = new ErrorResponse();
-
-        int status = HttpStatus.INTERNAL_SERVER_ERROR.value();
-        error.setStatus(status);
-
+        error.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
         error.setMessage("Something went wrong. Please try again later.");
-
-        LocalDateTime timestamp = LocalDateTime.now();
-        error.setTimestamp(timestamp);
-
+        error.setTimestamp(LocalDateTime.now());
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(InvalidTransitionException.class)
     public ResponseEntity<ErrorResponse> handleInvalidTransition(InvalidTransitionException ex) {
         ErrorResponse error = new ErrorResponse();
-
-        int status = HttpStatus.CONFLICT.value();
-        error.setStatus(status);
-
-        String message = ex.getMessage();
-        error.setMessage(message);
-
-        LocalDateTime timestamp = LocalDateTime.now();
-        error.setTimestamp(timestamp);
-
+        error.setStatus(HttpStatus.CONFLICT.value());
+        error.setMessage(ex.getMessage());
+        error.setTimestamp(LocalDateTime.now());
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 }
