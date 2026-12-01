@@ -6,8 +6,11 @@ import com.san.grievanceportal.exception.GrievanceNotFoundException;
 import com.san.grievanceportal.model.Grievance;
 import com.san.grievanceportal.model.GrievanceStatus;
 import com.san.grievanceportal.repository.GrievanceRepository;
+import com.san.grievanceportal.dto.StatusUpdateRequest;
+import com.san.grievanceportal.exception.InvalidTransitionException;
 
 import org.springframework.stereotype.Service;
+
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -97,6 +100,26 @@ public class GrievanceService {
     public void deleteGrievance(Long id) {
         Grievance grievance = findGrievanceOrThrow(id);
         grievanceRepository.delete(grievance);
+    }
+
+    public GrievanceResponse updateStatus(Long id, StatusUpdateRequest request) {
+        Grievance grievance = findGrievanceOrThrow(id);
+
+        GrievanceStatus current = grievance.getStatus();
+        GrievanceStatus next = request.getNewStatus();
+
+        if (!current.canTransitionTo(next)) {
+            throw new InvalidTransitionException(current, next);
+        }
+
+        GrievanceStatus status = next;
+        grievance.setStatus(status);
+
+        LocalDateTime updatedAt = LocalDateTime.now();
+        grievance.setUpdatedAt(updatedAt);
+
+        Grievance savedGrievance = grievanceRepository.save(grievance);
+        return toResponse(savedGrievance);
     }
 
 }
