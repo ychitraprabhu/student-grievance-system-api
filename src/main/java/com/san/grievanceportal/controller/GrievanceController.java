@@ -3,6 +3,7 @@ package com.san.grievanceportal.controller;
 import com.san.grievanceportal.dto.GrievanceRequest;
 import com.san.grievanceportal.dto.GrievanceResponse;
 import com.san.grievanceportal.service.GrievanceService;
+import com.san.grievanceportal.dto.StatusUpdateRequest;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -50,5 +51,9 @@ public class GrievanceController {
         return ResponseEntity.noContent().build();
     }
 
-
+    @PatchMapping("/api/grievances/{id}/status")
+    public ResponseEntity<GrievanceResponse> updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest request) {
+        GrievanceResponse response = grievanceService.updateStatus(id, request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 }
