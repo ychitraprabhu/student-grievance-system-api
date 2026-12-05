@@ -8,6 +8,7 @@ import com.san.grievanceportal.dto.StatusUpdateRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 
@@ -23,8 +24,9 @@ public class GrievanceController {
 
     @PreAuthorize("hasRole('STUDENT')")
     @PostMapping("/api/grievances")
-    public ResponseEntity<GrievanceResponse> createGrievance(@Valid @RequestBody GrievanceRequest request) {
-        GrievanceResponse response = grievanceService.createGrievance(request);
+    public ResponseEntity<GrievanceResponse> createGrievance(@Valid @RequestBody GrievanceRequest request,
+                                                             Authentication authentication) {
+        GrievanceResponse response = grievanceService.createGrievance(request, authentication.getName());
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 

@@ -8,7 +8,8 @@ import com.san.grievanceportal.model.GrievanceStatus;
 import com.san.grievanceportal.repository.GrievanceRepository;
 import com.san.grievanceportal.dto.StatusUpdateRequest;
 import com.san.grievanceportal.exception.InvalidTransitionException;
-
+import com.san.grievanceportal.repository.UserRepository;
+import com.san.grievanceportal.model.User;
 import org.springframework.stereotype.Service;
 
 
@@ -19,17 +20,23 @@ import java.util.List;
 @Service
 public class GrievanceService {
     private final GrievanceRepository grievanceRepository;
-    public GrievanceService(GrievanceRepository grievanceRepository) {
+    private final UserRepository userRepository;
+
+    public GrievanceService(GrievanceRepository grievanceRepository, UserRepository userRepository) {
         this.grievanceRepository = grievanceRepository;
+        this.userRepository = userRepository;
     }
 
-    public GrievanceResponse createGrievance(GrievanceRequest grievanceRequest) {
+    public GrievanceResponse createGrievance(GrievanceRequest grievanceRequest, String email) {
         LocalDateTime now = LocalDateTime.now();
+        User submitter = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
 
         Grievance grievance = new Grievance();
         grievance.setTitle(grievanceRequest.getTitle());
         grievance.setDescription(grievanceRequest.getDescription());
         grievance.setStatus(GrievanceStatus.SUBMITTED);
+        grievance.setSubmittedBy(submitter);
         grievance.setCreatedAt(now);
         grievance.setUpdatedAt(now);
 
@@ -55,6 +62,13 @@ public class GrievanceService {
         grievanceResponse.setStatus(grievance.getStatus());
         grievanceResponse.setCreatedAt(grievance.getCreatedAt());
         grievanceResponse.setUpdatedAt(grievance.getUpdatedAt());
+
+        if (grievance.getSubmittedBy() != null) {
+            grievanceResponse.setSubmittedByEmail(grievance.getSubmittedBy().getEmail());
+        }
+        if (grievance.getAssignedTo() != null) {
+            grievanceResponse.setAssignedToEmail(grievance.getAssignedTo().getEmail());
+        }
 
         return grievanceResponse;
     }

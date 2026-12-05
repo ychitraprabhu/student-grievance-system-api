@@ -17,4 +17,7 @@ public class GrievanceResponse {
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    private String submittedByEmail;
+    private String assignedToEmail;
 }
