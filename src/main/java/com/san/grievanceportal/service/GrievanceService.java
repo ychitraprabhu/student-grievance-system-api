@@ -5,11 +5,13 @@ import com.san.grievanceportal.dto.GrievanceResponse;
 import com.san.grievanceportal.exception.GrievanceNotFoundException;
 import com.san.grievanceportal.model.Grievance;
 import com.san.grievanceportal.model.GrievanceStatus;
+import com.san.grievanceportal.model.Role;
 import com.san.grievanceportal.repository.GrievanceRepository;
 import com.san.grievanceportal.dto.StatusUpdateRequest;
 import com.san.grievanceportal.exception.InvalidTransitionException;
 import com.san.grievanceportal.repository.UserRepository;
 import com.san.grievanceportal.model.User;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 
@@ -29,8 +31,7 @@ public class GrievanceService {
 
     public GrievanceResponse createGrievance(GrievanceRequest grievanceRequest, String email) {
         LocalDateTime now = LocalDateTime.now();
-        User submitter = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
+        User submitter = findUserByEmail(email);
 
         Grievance grievance = new Grievance();
         grievance.setTitle(grievanceRequest.getTitle());
@@ -43,10 +44,16 @@ public class GrievanceService {
         return toResponse(grievanceRepository.save(grievance));
     }
 
-    public List<GrievanceResponse> getAllGrievances() {
+    public List<GrievanceResponse> getAllGrievances(String email) {
+        User user = findUserByEmail(email);
+
+        List<Grievance> grievances = isStaff(user)
+                ? grievanceRepository.findAll()
+                : grievanceRepository.findBySubmittedBy(user);
+
         List<GrievanceResponse> grievancesResponse = new ArrayList<>();
 
-        for (Grievance grievance : grievanceRepository.findAll()) {
+        for (Grievance grievance : grievances) {
             grievancesResponse.add(toResponse(grievance));
         }
 
@@ -78,12 +85,34 @@ public class GrievanceService {
                 .orElseThrow(() -> new GrievanceNotFoundException(id));
     }
 
-    public GrievanceResponse getGrievanceById(Long id) {
-        return toResponse(findGrievanceOrThrow(id));
+    private User findUserByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalStateException("Authenticated user not found"));
     }
 
-    public GrievanceResponse updateGrievance(Long id, GrievanceRequest grievanceRequest) {
+    private boolean isStaff(User user) {
+        return user.getRole() == Role.COORDINATOR || user.getRole() == Role.ADMIN;
+    }
+
+    private void checkAccess(User user, Grievance grievance) {
+        if (isStaff(user)) {
+            return;
+        }
+        User owner = grievance.getSubmittedBy();
+        if (owner == null || !owner.getId().equals(user.getId())) {
+            throw new AccessDeniedException("You can only access your own grievances");
+        }
+    }
+
+    public GrievanceResponse getGrievanceById(Long id, String email) {
         Grievance grievance = findGrievanceOrThrow(id);
+        checkAccess(findUserByEmail(email), grievance);
+        return toResponse(grievance);
+    }
+
+    public GrievanceResponse updateGrievance(Long id, GrievanceRequest grievanceRequest, String email) {
+        Grievance grievance = findGrievanceOrThrow(id);
+        checkAccess(findUserByEmail(email), grievance);
 
         grievance.setTitle(grievanceRequest.getTitle());
         grievance.setDescription(grievanceRequest.getDescription());

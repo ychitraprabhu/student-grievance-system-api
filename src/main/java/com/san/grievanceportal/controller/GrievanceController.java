@@ -8,9 +8,9 @@ import com.san.grievanceportal.dto.StatusUpdateRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -31,20 +31,23 @@ public class GrievanceController {
     }
 
     @GetMapping("/api/grievances")
-    public ResponseEntity<List<GrievanceResponse>> getGrievances() {
-        List<GrievanceResponse> grievancesResponse = grievanceService.getAllGrievances();
+    public ResponseEntity<List<GrievanceResponse>> getGrievances(Authentication authentication) {
+        List<GrievanceResponse> grievancesResponse = grievanceService.getAllGrievances(authentication.getName());
         return new ResponseEntity<>(grievancesResponse, HttpStatus.OK);
     }
 
     @GetMapping("/api/grievances/{id}")
-    public ResponseEntity<GrievanceResponse> findGrievance(@PathVariable Long id) {
-        GrievanceResponse response = grievanceService.getGrievanceById(id);
+    public ResponseEntity<GrievanceResponse> findGrievance(@PathVariable Long id,
+                                                           Authentication authentication) {
+        GrievanceResponse response = grievanceService.getGrievanceById(id, authentication.getName());
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PutMapping("/api/grievances/{id}")
-    public ResponseEntity<GrievanceResponse> updateGrievance(@PathVariable Long id, @Valid @RequestBody GrievanceRequest request) {
-        GrievanceResponse response = grievanceService.updateGrievance(id, request);
+    public ResponseEntity<GrievanceResponse> updateGrievance(@PathVariable Long id,
+                                                             @Valid @RequestBody GrievanceRequest request,
+                                                             Authentication authentication) {
+        GrievanceResponse response = grievanceService.updateGrievance(id, request, authentication.getName());
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
