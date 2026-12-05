@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import com.san.grievanceportal.dto.AssignRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -63,6 +64,14 @@ public class GrievanceController {
     @PatchMapping("/api/grievances/{id}/status")
     public ResponseEntity<GrievanceResponse> updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest request) {
         GrievanceResponse response = grievanceService.updateStatus(id, request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/api/grievances/{id}/assign")
+    public ResponseEntity<GrievanceResponse> assignGrievance(@PathVariable Long id,
+                                                             @Valid @RequestBody AssignRequest request) {
+        GrievanceResponse response = grievanceService.assignGrievance(id, request);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

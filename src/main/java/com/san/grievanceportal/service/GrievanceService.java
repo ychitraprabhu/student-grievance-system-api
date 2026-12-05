@@ -12,6 +12,8 @@ import com.san.grievanceportal.exception.InvalidTransitionException;
 import com.san.grievanceportal.repository.UserRepository;
 import com.san.grievanceportal.model.User;
 import org.springframework.security.access.AccessDeniedException;
+import com.san.grievanceportal.dto.AssignRequest;
+import com.san.grievanceportal.exception.CoordinatorNotFoundException;
 import org.springframework.stereotype.Service;
 
 
@@ -83,6 +85,19 @@ public class GrievanceService {
     private Grievance findGrievanceOrThrow(Long id) {
         return grievanceRepository.findById(id)
                 .orElseThrow(() -> new GrievanceNotFoundException(id));
+    }
+
+    public GrievanceResponse assignGrievance(Long id, AssignRequest request) {
+        Grievance grievance = findGrievanceOrThrow(id);
+
+        User coordinator = userRepository.findById(request.getCoordinatorId())
+                .filter(user -> user.getRole() == Role.COORDINATOR)
+                .orElseThrow(() -> new CoordinatorNotFoundException(request.getCoordinatorId()));
+
+        grievance.setAssignedTo(coordinator);
+        grievance.setUpdatedAt(LocalDateTime.now());
+
+        return toResponse(grievanceRepository.save(grievance));
     }
 
     private User findUserByEmail(String email) {
