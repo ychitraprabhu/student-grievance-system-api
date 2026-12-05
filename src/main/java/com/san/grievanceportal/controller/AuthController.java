@@ -1,5 +1,6 @@
 package com.san.grievanceportal.controller;
 
+import com.san.grievanceportal.dto.AuthResponse;
 import com.san.grievanceportal.dto.LoginRequest;
 import com.san.grievanceportal.dto.RegisterRequest;
 import com.san.grievanceportal.dto.UserResponse;
@@ -25,7 +26,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return new ResponseEntity<>(authService.login(request), HttpStatus.OK);
     }
 
