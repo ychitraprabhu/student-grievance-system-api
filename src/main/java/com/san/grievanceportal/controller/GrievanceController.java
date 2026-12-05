@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -20,6 +21,7 @@ public class GrievanceController {
         this.grievanceService = grievanceService;
     }
 
+    @PreAuthorize("hasRole('STUDENT')")
     @PostMapping("/api/grievances")
     public ResponseEntity<GrievanceResponse> createGrievance(@Valid @RequestBody GrievanceRequest request) {
         GrievanceResponse response = grievanceService.createGrievance(request);
@@ -45,12 +47,14 @@ public class GrievanceController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/api/grievances/{id}")
     public ResponseEntity<Void> deleteGrievance(@PathVariable Long id) {
         grievanceService.deleteGrievance(id);
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasAnyRole('COORDINATOR','ADMIN')")
     @PatchMapping("/api/grievances/{id}/status")
     public ResponseEntity<GrievanceResponse> updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest request) {
         GrievanceResponse response = grievanceService.updateStatus(id, request);
