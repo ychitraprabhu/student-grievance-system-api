@@ -14,7 +14,11 @@ import com.san.grievanceportal.model.User;
 import org.springframework.security.access.AccessDeniedException;
 import com.san.grievanceportal.dto.AssignRequest;
 import com.san.grievanceportal.exception.CoordinatorNotFoundException;
+import com.san.grievanceportal.dto.HistoryResponse;
+import com.san.grievanceportal.model.GrievanceHistory;
+import com.san.grievanceportal.repository.GrievanceHistoryRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 import java.time.LocalDateTime;
@@ -25,12 +29,17 @@ import java.util.List;
 public class GrievanceService {
     private final GrievanceRepository grievanceRepository;
     private final UserRepository userRepository;
+    private final GrievanceHistoryRepository historyRepository;
 
-    public GrievanceService(GrievanceRepository grievanceRepository, UserRepository userRepository) {
+    public GrievanceService(GrievanceRepository grievanceRepository,
+                            UserRepository userRepository,
+                            GrievanceHistoryRepository historyRepository) {
         this.grievanceRepository = grievanceRepository;
         this.userRepository = userRepository;
+        this.historyRepository = historyRepository;
     }
 
+    @Transactional
     public GrievanceResponse createGrievance(GrievanceRequest grievanceRequest, String email) {
         LocalDateTime now = LocalDateTime.now();
         User submitter = findUserByEmail(email);
@@ -43,7 +52,10 @@ public class GrievanceService {
         grievance.setCreatedAt(now);
         grievance.setUpdatedAt(now);
 
-        return toResponse(grievanceRepository.save(grievance));
+        Grievance saved = grievanceRepository.save(grievance);
+        recordHistory(saved, null, GrievanceStatus.SUBMITTED, submitter);
+
+        return toResponse(saved);
     }
 
     public List<GrievanceResponse> getAllGrievances(String email) {
@@ -119,6 +131,17 @@ public class GrievanceService {
         }
     }
 
+    private void recordHistory(Grievance grievance, GrievanceStatus oldStatus,
+                               GrievanceStatus newStatus, User changedBy) {
+        GrievanceHistory history = new GrievanceHistory();
+        history.setGrievance(grievance);
+        history.setOldStatus(oldStatus);
+        history.setNewStatus(newStatus);
+        history.setChangedBy(changedBy);
+        history.setChangedAt(LocalDateTime.now());
+        historyRepository.save(history);
+    }
+
     public GrievanceResponse getGrievanceById(Long id, String email) {
         Grievance grievance = findGrievanceOrThrow(id);
         checkAccess(findUserByEmail(email), grievance);
@@ -136,11 +159,16 @@ public class GrievanceService {
         return toResponse(grievanceRepository.save(grievance));
     }
 
+    @Transactional
     public void deleteGrievance(Long id) {
-        grievanceRepository.delete(findGrievanceOrThrow(id));
+        Grievance grievance = findGrievanceOrThrow(id);
+        historyRepository.deleteByGrievance(grievance);
+        grievanceRepository.delete(grievance);
     }
 
-    public GrievanceResponse updateStatus(Long id, StatusUpdateRequest request) {
+    // changedByEmail == null means the change was made by the system (e.g. the scheduler)
+    @Transactional
+    public GrievanceResponse updateStatus(Long id, StatusUpdateRequest request, String changedByEmail) {
         Grievance grievance = findGrievanceOrThrow(id);
 
         GrievanceStatus current = grievance.getStatus();
@@ -150,10 +178,31 @@ public class GrievanceService {
             throw new InvalidTransitionException(current, next);
         }
 
+        User changedBy = (changedByEmail == null) ? null : findUserByEmail(changedByEmail);
+
         grievance.setStatus(next);
         grievance.setUpdatedAt(LocalDateTime.now());
+        Grievance saved = grievanceRepository.save(grievance);
 
-        return toResponse(grievanceRepository.save(grievance));
+        recordHistory(saved, current, next, changedBy);
+
+        return toResponse(saved);
     }
 
+    public List<HistoryResponse> getHistory(Long id, String email) {
+        Grievance grievance = findGrievanceOrThrow(id);
+        checkAccess(findUserByEmail(email), grievance);
+
+        List<HistoryResponse> responses = new ArrayList<>();
+        for (GrievanceHistory history : historyRepository.findByGrievanceOrderByIdDesc(grievance)) {
+            HistoryResponse response = new HistoryResponse();
+            response.setId(history.getId());
+            response.setOldStatus(history.getOldStatus());
+            response.setNewStatus(history.getNewStatus());
+            response.setChangedBy(history.getChangedBy() == null ? "SYSTEM" : history.getChangedBy().getEmail());
+            response.setChangedAt(history.getChangedAt());
+            responses.add(response);
+        }
+        return responses;
+    }
 }

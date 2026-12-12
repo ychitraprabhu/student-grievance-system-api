@@ -62,8 +62,10 @@ public class GrievanceController {
 
     @PreAuthorize("hasAnyRole('COORDINATOR','ADMIN')")
     @PatchMapping("/api/grievances/{id}/status")
-    public ResponseEntity<GrievanceResponse> updateStatus(@PathVariable Long id, @Valid @RequestBody StatusUpdateRequest request) {
-        GrievanceResponse response = grievanceService.updateStatus(id, request);
+    public ResponseEntity<GrievanceResponse> updateStatus(@PathVariable Long id,
+                                                          @Valid @RequestBody StatusUpdateRequest request,
+                                                          Authentication authentication) {
+        GrievanceResponse response = grievanceService.updateStatus(id, request, authentication.getName());
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
