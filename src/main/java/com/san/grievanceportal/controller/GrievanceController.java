@@ -1,16 +1,12 @@
 package com.san.grievanceportal.controller;
 
-import com.san.grievanceportal.dto.GrievanceRequest;
-import com.san.grievanceportal.dto.GrievanceResponse;
+import com.san.grievanceportal.dto.*;
 import com.san.grievanceportal.service.GrievanceService;
-import com.san.grievanceportal.dto.StatusUpdateRequest;
-
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import com.san.grievanceportal.dto.AssignRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -74,6 +70,13 @@ public class GrievanceController {
     public ResponseEntity<GrievanceResponse> assignGrievance(@PathVariable Long id,
                                                              @Valid @RequestBody AssignRequest request) {
         GrievanceResponse response = grievanceService.assignGrievance(id, request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @GetMapping("/api/grievances/{id}/history")
+    public ResponseEntity<List<HistoryResponse>> getHistory(@PathVariable Long id,
+                                                            Authentication authentication) {
+        List<HistoryResponse> response = grievanceService.getHistory(id, authentication.getName());
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }
