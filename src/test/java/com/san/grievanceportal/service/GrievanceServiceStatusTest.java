@@ -3,11 +3,7 @@ package com.san.grievanceportal.service;
 import com.san.grievanceportal.dto.GrievanceResponse;
 import com.san.grievanceportal.dto.StatusUpdateRequest;
 import com.san.grievanceportal.exception.InvalidTransitionException;
-import com.san.grievanceportal.model.Grievance;
-import com.san.grievanceportal.model.GrievanceHistory;
-import com.san.grievanceportal.model.GrievanceStatus;
-import com.san.grievanceportal.model.Role;
-import com.san.grievanceportal.model.User;
+import com.san.grievanceportal.model.*;
 import com.san.grievanceportal.repository.GrievanceHistoryRepository;
 import com.san.grievanceportal.repository.GrievanceRepository;
 import com.san.grievanceportal.repository.UserRepository;
@@ -20,14 +16,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GrievanceServiceStatusTest {

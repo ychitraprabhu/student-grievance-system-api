@@ -1,25 +1,16 @@
 package com.san.grievanceportal.service;
 
-import com.san.grievanceportal.dto.GrievanceRequest;
-import com.san.grievanceportal.dto.GrievanceResponse;
-import com.san.grievanceportal.exception.GrievanceNotFoundException;
-import com.san.grievanceportal.model.Grievance;
-import com.san.grievanceportal.model.GrievanceStatus;
-import com.san.grievanceportal.model.Role;
-import com.san.grievanceportal.repository.GrievanceRepository;
-import com.san.grievanceportal.dto.StatusUpdateRequest;
-import com.san.grievanceportal.exception.InvalidTransitionException;
-import com.san.grievanceportal.repository.UserRepository;
-import com.san.grievanceportal.model.User;
-import org.springframework.security.access.AccessDeniedException;
-import com.san.grievanceportal.dto.AssignRequest;
+import com.san.grievanceportal.dto.*;
 import com.san.grievanceportal.exception.CoordinatorNotFoundException;
-import com.san.grievanceportal.dto.HistoryResponse;
-import com.san.grievanceportal.model.GrievanceHistory;
+import com.san.grievanceportal.exception.GrievanceNotFoundException;
+import com.san.grievanceportal.exception.InvalidTransitionException;
+import com.san.grievanceportal.model.*;
 import com.san.grievanceportal.repository.GrievanceHistoryRepository;
+import com.san.grievanceportal.repository.GrievanceRepository;
+import com.san.grievanceportal.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

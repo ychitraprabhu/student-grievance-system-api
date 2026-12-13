@@ -1,19 +1,19 @@
 package com.san.grievanceportal.service;
 
+import com.san.grievanceportal.dto.AuthResponse;
+import com.san.grievanceportal.dto.LoginRequest;
 import com.san.grievanceportal.dto.RegisterRequest;
 import com.san.grievanceportal.dto.UserResponse;
 import com.san.grievanceportal.exception.EmailAlreadyExistsException;
 import com.san.grievanceportal.model.Role;
 import com.san.grievanceportal.model.User;
 import com.san.grievanceportal.repository.UserRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import com.san.grievanceportal.dto.LoginRequest;
+import com.san.grievanceportal.security.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import com.san.grievanceportal.dto.AuthResponse;
-import com.san.grievanceportal.security.JwtService;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 

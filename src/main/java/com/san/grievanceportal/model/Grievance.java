@@ -1,12 +1,11 @@
 package com.san.grievanceportal.model;
 
 import jakarta.persistence.*;
-
-import java.time.LocalDateTime;
-
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
